@@ -12,7 +12,7 @@ include $(DEVKITPPC)/wii_rules
 # Must be integers
 RVLOADERVERSION_MAJOR	:= 2
 RVLOADERVERSION_MINOR	:= 2
-RVLOADERVERSION_NAME	:= -unofficial.5
+RVLOADERVERSION_NAME	:= -unofficial.6
 
 LINKER_SCRIPT			:= rvloader.ld
 
