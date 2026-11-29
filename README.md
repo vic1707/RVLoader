@@ -144,7 +144,7 @@ Copy Homebrew into `/apps` folder on the root of your USB drive.
 
 **VC/WiiWare titles are supported, but still experimental!**
 
-Copy VirtualConsole `.wad` files in the `/vc` folder on the root of your USB drive. 
+Copy VirtualConsole `.wad` files into `/vc` on the root of your USB drive; subfolders are scanned too.
 
 WiiWare and Wii channels go in the `/channels` folder on the root of your USB drive.
 
