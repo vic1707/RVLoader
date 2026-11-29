@@ -195,7 +195,7 @@ class GamesDatabaseVC : public GamesDatabaseWAD {
             scanPath = "/vc";
             cachePath = "/rvloader/vc_game_cache.tsv";
             targetNameOrExtension = ".wad";
-            recursiveScan = false;
+            recursiveScan = true;
             scanningForDirectories = false;
         }
 };
