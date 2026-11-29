@@ -256,7 +256,7 @@ int GuiHBView::lua_bootHB(lua_State* L) {
         thisView->openHBConfig(idx);
 
         thisView->hbConfig.getValue("Patch MX chip", &tempVal);
-        bootDOL(hbc.path.c_str(), "", tempVal);
+        bootDOL(hbc.path.c_str(), hbc.meta.args.c_str(), tempVal);
     } catch (std::out_of_range& e) {
 
     }

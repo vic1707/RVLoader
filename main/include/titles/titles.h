@@ -17,6 +17,7 @@
 
 typedef struct {
     bool ahbAccess;
+    std::string args; //meta.xml <arguments>, separated by ';' as bootDOL expects
 } hbMeta;
 
 class GameContainer {
