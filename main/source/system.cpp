@@ -276,17 +276,25 @@ void bootDOL(const char* path, const char* args, bool patchMX) {
 
     memset(&arg, 0, sizeof(arg));
     if (args != NULL) {
+        //argv[0] carries the device ("usb:/apps/x/boot.dol"), as apps derive their folder from it
+        char device[16] = "";
+        if (path[0] == '/' && getcwd(device, sizeof(device)) != NULL)
+            device[strcspn(device, "/")] = '\0';
+
         arg.argvMagic = ARGV_MAGIC;
-        arg.length = strlen(path) + strlen(args) + 2; //1 extra for the separator between the path and the other args + line ending
         arg.commandLine = (char*)CMDL_ADDR;
-        sprintf(arg.commandLine, "%s;%s", path, args);
+        if (*args)
+            sprintf(arg.commandLine, "%s%s;%s", device, path, args);
+        else
+            sprintf(arg.commandLine, "%s%s", device, path);
         int len = strlen(arg.commandLine);
+        arg.length = len + 1;
         for (int i = 0; i < len; i++) {
             if (arg.commandLine[i] == ';')
                 arg.commandLine[i] = '\0';
         }
 
-        DCFlushRange(arg.commandLine, len + 1);
+        DCFlushRange(arg.commandLine, arg.length);
     }
 
     entrypoint hbboot_ep = (entrypoint)relocateDolFromFile(path, &arg, patchMX);

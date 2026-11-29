@@ -51,6 +51,7 @@ static bool parseMetaXML(const char* filepath, hbMeta* meta, std::string* name) 
 
     *name = "";
     meta->ahbAccess = false;
+    meta->args = "";
 
     FILE* fp = fopen(filepath, "r");
     if (fp == NULL)
@@ -73,6 +74,15 @@ static bool parseMetaXML(const char* filepath, hbMeta* meta, std::string* name) 
     if (mxmlFindElement(node, node, "no_ios_reload", NULL, NULL, MXML_DESCEND_FIRST))
         meta->ahbAccess = true;
 
+    mxml_node_t* arguments = mxmlFindElement(node, node, "arguments", NULL, NULL, MXML_DESCEND_FIRST);
+    for (mxml_node_t* arg = mxmlFindElement(arguments, arguments, "arg", NULL, NULL, MXML_DESCEND_FIRST); arg;
+         arg = mxmlFindElement(arg, arguments, "arg", NULL, NULL, MXML_NO_DESCEND)) {
+        const char* value = mxmlGetOpaque(mxmlGetFirstChild(arg));
+        if (meta->args.size())
+            meta->args += ";";
+        meta->args += value ? value : "";
+    }
+
     mxmlDelete(xmlTree);
 
     fclose(fp);
@@ -80,6 +90,7 @@ static bool parseMetaXML(const char* filepath, hbMeta* meta, std::string* name) 
     return true;
 }
 
+//name, path, cover, ahb_access, arguments, last modified. Lines from before the arguments column fail to parse and get rescanned
 #define HB_CACHE_PATH "/rvloader/hb_cache.tsv"
 
 static u8* hbScanThreadStack = NULL;
@@ -109,15 +120,17 @@ static bool readHBCache() {
         }
 
         std::stringstream ss(line);
-        std::string name, path, coverPath, ahbAccessStr, lastModifiedStr;
+        std::string name, path, coverPath, ahbAccessStr, args, lastModifiedStr;
         if (std::getline(ss, name, '\t') &&
             std::getline(ss, path, '\t') &&
             std::getline(ss, coverPath, '\t') &&
             std::getline(ss, ahbAccessStr, '\t') &&
+            std::getline(ss, args, '\t') &&
             std::getline(ss, lastModifiedStr, '\t')) {
             std::string appDir = path.substr(0, path.find_last_of('/'));
             hbMeta meta;
             meta.ahbAccess = ahbAccessStr == "1";
+            meta.args = args;
             if (!fileExists(coverPath))
                 coverPath = getHBCoverPath(appDir);
             wiiHomebrews.emplace_back(name, path, coverPath, meta, appDir + "/config.cfg");
@@ -133,7 +146,7 @@ static bool writeHBCache() {
     if (!file.is_open()) return false;
 
     for (HBContainer& hb : wiiHomebrews) {
-        file << hb.name << "\t" << hb.path << "\t" << hb.coverPath << "\t" << hb.meta.ahbAccess << "\t" << hb.lastModified << "\n";
+        file << hb.name << "\t" << hb.path << "\t" << hb.coverPath << "\t" << hb.meta.ahbAccess << "\t" << hb.meta.args << "\t" << hb.lastModified << "\n";
     }
 
     return true;
@@ -164,11 +177,11 @@ static void scanHomebrews() {
 
         std::string appDir = std::string("/apps/") + dirp->d_name;
 
-        //Look for boot.dol. If missing, look for boot.elf
-        std::string dolPath = appDir + "/boot.dol";
+        //Look for boot.elf. If missing, look for boot.dol (the Homebrew Channel's order)
+        std::string dolPath = appDir + "/boot.elf";
         time_t dolLastModified = getLastModified(dolPath.c_str());
         if (dolLastModified == 0) {
-            dolPath = appDir + "/boot.elf";
+            dolPath = appDir + "/boot.dol";
             dolLastModified = getLastModified(dolPath.c_str());
             if (dolLastModified == 0)
                 continue;
