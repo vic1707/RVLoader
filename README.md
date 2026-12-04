@@ -116,14 +116,17 @@ To force VGA in safe menu hold `R + L + Z + B` on boot
 
 ### Gamecube Games File Structure
 
+RVLoader scans `/games` recursively for folders containing `game.iso`. Keep `disc2.iso`, if present, next to `game.iso`. The full path (such as `/games/Batman Begins/game.iso`) must be at most 254 bytes for Nintendont.
+
 ```
 USB://
   games/
     Batman Begins/
       game.iso
-    Game Description/
-      game.iso
-      disc2.iso
+    RPGs/
+      Game Description/
+        game.iso
+        disc2.iso
 ```
 
 ### Wii Games File Structure
