@@ -760,6 +760,10 @@ int GuiGamesView::lua_bootGame(lua_State* L) {
         } else if (thisView->titlesType == GC_GAME) {
             int tempVal;
             NIN_CFG cfg;
+            if (gc.path.size() >= sizeof(cfg.GamePath)) {
+                printf("Cannot launch GameCube game: path is too long for Nintendont\n");
+                return 0;
+            }
             memset(&cfg, 0, sizeof(NIN_CFG));
 
             cfg.Magicbytes = NIN_MAGIC;

@@ -151,7 +151,7 @@ class GamesDatabaseGC : public GamesDatabase {
             scanPath = "/games";
             cachePath = "/rvloader/gc_game_cache.tsv";
             targetNameOrExtension = "game.iso";
-            recursiveScan = false;
+            recursiveScan = true;
             scanningForDirectories = true;
         }
         void createGameContainer(std::vector<GameContainer>& newGames, time_t lastModified, const std::string& path) override;
